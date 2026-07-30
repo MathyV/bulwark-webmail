@@ -29,11 +29,18 @@ jobs:
     steps:
       - name: Set image name
         id: set
+        env:
+          REPOSITORY: ${{ github.repository }}
+          REF_NAME: ${{ github.ref_name }}
         run: |
-          if [ "${{ github.ref_name }}" = "main" ]; then
-            echo "image_name=ghcr.io/${{ github.repository }}-beta" >> $GITHUB_OUTPUT
+          # GHCR image paths must be lowercase
+          REPO="${REPOSITORY,,}"
+          REF="${REF_NAME,,}"
+
+          if [ "$REF" = "main" ]; then
+            echo "image_name=ghcr.io/${REPO}-beta" >> "$GITHUB_OUTPUT"
           else
-            echo "image_name=ghcr.io/${{ github.repository }}-${{ github.ref_name }}" >> $GITHUB_OUTPUT
+            echo "image_name=ghcr.io/${REPO}-${REF}" >> "$GITHUB_OUTPUT"
           fi
 
   build:
